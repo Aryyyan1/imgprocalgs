@@ -2,7 +2,18 @@ import argparse
 import functools
 from imgprocalgs.algorithms.utilities import Image, create_empty_image, ImageData, get_greyscale
 from imgprocalgs.visualisation.server import App
+from imgprocalgs.algorithms.base import PixelWiseAlgorithm
 
+# Class-based refactor of the Sepia tone algorithm using PixelWiseAlgorithm
+# This demonstrates how function-based algorithms can be migrated safely to a clean OOP design without breaking existing functionality
+class SepiaTone(PixelWiseAlgorithm):
+    def __init__(self, image_path: str, factor: int):
+        super().__init__(image_path)
+        self.factor = factor
+    
+    def transform_pixel(self, r, g, b):
+        grey = int(get_greyscale(r,g,b))
+        return (grey+ 2*self.factor, grey + self.factor, grey)
 
 def make_sepia(image_path: str, dest_path: str, factor: int):
     image = Image(image_path)
@@ -29,6 +40,22 @@ make_sepia_40 = functools.partial(make_sepia, 'tests/data/desert.jpg', 'data/des
 make_sepia_50 = functools.partial(make_sepia, 'tests/data/desert.jpg', 'data/desert_sepia_50.jpg', factor=50)
 make_sepia_60 = functools.partial(make_sepia, 'tests/data/desert.jpg', 'data/desert_sepia_60.jpg', factor=60)
 
+sepia_class_30 = SepiaTone("tests/data/desert.jpg", factor=30)
+def example_sepia_class(app: App):
+    sepia_class_30.process("data/desert_sepia_class_30.jpg")
+
+    data = {
+        'title': 'Sepia algorithm (Class-based)',
+        'header': 'Sepia using PixelWiseAlgorithm base class',
+        'image_data': [
+            ImageData("Factor: 30", "desert_sepia_class_30.jpg"),
+        ]
+    }
+    app.register_route(
+        "/sepia_class/",
+        template_name="main_page.html",
+        **data
+    )
 
 def example(app: App):
     make_sepia_5()
